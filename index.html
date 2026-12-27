@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Typer Hunter</title>
+  <link rel="stylesheet" href="background.css">
+  <link rel="stylesheet" href="font.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="mobile.css">
+</head>
+<body>
+  <!-- Loading screen -->
+  <div id="loader">
+    <h2>Loading...</h2>
+    <canvas width="760" height="250"></canvas>
+    <p class="percent">0%</p>
+    <p class="tip"></p>
+    <button class="go" hidden></button>
+  </div>
+
+  <div id="stage">
+    <!-- Animations drawn on top of the picture (same 1344 x 756 grid) -->
+    <svg id="effects" viewBox="0 0 1344 756" aria-hidden="true">
+      <line class="beam-glow" x1="578" y1="356" x2="1050" y2="363"/>
+      <line class="beam-flow" x1="578" y1="356" x2="1050" y2="363"/>
+      <circle class="muzzle" cx="578" cy="356" r="20"/>
+      <circle class="blast" cx="1052" cy="364" r="42"/>
+      <circle class="ring" cx="1052" cy="364" r="46"/>
+      <polyline class="bolt" points="432,120 405,145 428,150 392,188"/>
+      <polyline class="bolt late" points="908,95 938,128 915,135 950,172"/>
+      <polyline class="bolt later" points="520,48 548,30 556,50 590,34"/>
+      <text class="key" x="385" y="490" style="--d:0s; --dx:-40px">T</text>
+      <text class="key" x="430" y="490" style="--d:0.35s; --dx:-15px">Y</text>
+      <text class="key" x="470" y="490" style="--d:0.7s; --dx:10px">P</text>
+      <text class="key" x="515" y="490" style="--d:1.05s; --dx:35px">E</text>
+      <text class="key" x="405" y="490" style="--d:1.4s; --dx:-30px">H</text>
+      <text class="key" x="455" y="490" style="--d:1.75s; --dx:0px">U</text>
+      <text class="key" x="495" y="490" style="--d:2.1s; --dx:25px">N</text>
+      <text class="key" x="535" y="490" style="--d:2.45s; --dx:50px">T</text>
+    </svg>
+    <div id="fireflies" aria-hidden="true"></div>
+  <!-- Main menu -->
+  <main id="menu" class="screen active intro">
+    <h1 class="sr-only">Typer Hunter</h1>
+    <nav class="buttons">
+      <button data-action="start">Start Game</button>
+      <button data-action="load">Load Game</button>
+      <button data-action="scores">Scoreboard</button>
+      <button data-action="settings">Settings</button>
+      <button data-action="exit">Exit</button>
+    </nav>
+    <!-- TEST ONLY: remove this button later -->
+    <button class="test" data-action="testboss">⚠ Test Boss</button>
+  </main>
+
+  <!-- Game -->
+  <section id="game" class="screen">
+    <canvas id="canvas" width="1344" height="756"></canvas>
+    <input id="typing" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type the words">
+    <button id="pause">Pause</button>
+    <div id="shop" hidden>
+      <header>
+        <h2>Jungle Shop</h2>
+        <div class="chips">
+          <span class="chip gold"><img class="coin" data-icon="coin" alt="Gold"><b id="gold"></b></span>
+          <span class="chip"><i class="red">♥</i><b id="hp"></b></span>
+          <span class="chip">Barricades <b id="walls"></b></span>
+        </div>
+      </header>
+      <div class="timer"><div id="timebar"></div><span id="countdown"></span></div>
+      <p id="earnings"></p>
+      <div class="items">
+        <button class="card barricade" data-shop="barricade">
+          <span class="key">1</span>
+          <span class="art"><img data-icon="barricadeIcon" alt=""></span>
+          <span class="name">Barricade</span>
+          <span class="tier">Defense</span>
+          <span class="effect">Blocks 1 hit</span>
+          <span class="desc">Stops one attack, then shatters. Hold up to 2.</span>
+          <span class="price"></span>
+        </button>
+        <button class="card upgrade" data-shop="upgrade">
+          <span class="key">2</span>
+          <span class="art"><img data-icon="barricadeIcon" alt=""></span>
+          <span class="name">Wall Upgrade</span>
+          <span class="tier">Level 2</span>
+          <span class="effect">Blocks 2 hits</span>
+          <span class="desc">Strengthens one barricade. It cracks on the first hit.</span>
+          <span class="price"></span>
+        </button>
+        <button class="card half" data-shop="half">
+          <span class="key">3</span>
+          <span class="art"><img data-icon="potionHalf" alt=""></span>
+          <span class="name">Tiny Potion</span>
+          <span class="tier">Health · Tier 1</span>
+          <span class="effect">+½ ♥</span>
+          <span class="desc">Potion of Health that restores half a heart.</span>
+          <span class="price"></span>
+        </button>
+        <button class="card one" data-shop="one">
+          <span class="key">4</span>
+          <span class="art"><img data-icon="potionOne" alt=""></span>
+          <span class="name">Small Potion</span>
+          <span class="tier">Health · Tier 2</span>
+          <span class="effect">+1 ♥</span>
+          <span class="desc">Potion of Health that restores one heart.</span>
+          <span class="price"></span>
+        </button>
+        <button class="card two" data-shop="two">
+          <span class="key">5</span>
+          <span class="art"><img data-icon="potionTwo" alt=""></span>
+          <span class="name">Big Potion</span>
+          <span class="tier">Health · Tier 3</span>
+          <span class="effect">+2 ♥</span>
+          <span class="desc">Potion of Health that restores two hearts.</span>
+          <span class="price"></span>
+        </button>
+        <button class="card full" data-shop="full">
+          <span class="key">6</span>
+          <span class="art"><img data-icon="potionFull" alt=""></span>
+          <span class="name">Grand Potion</span>
+          <span class="tier">Health · Tier 4</span>
+          <span class="effect">Full ♥</span>
+          <span class="desc">Potion of Health that restores all three hearts.</span>
+          <span class="price"></span>
+        </button>
+      </div>
+      <button class="skip" data-shop="skip">Start next wave ▶ <span class="enter">(Enter)</span></button>
+    </div>
+    <div id="map" hidden>
+      <img id="map-picture" alt="Level 1 map">
+      <div id="map-nodes"></div>
+      <div id="map-hunter"></div>
+      <div id="map-total"></div>
+      <button id="map-gear" aria-label="Sound settings"></button>
+      <div id="map-sound" hidden>
+        <label>Music <input type="range" id="map-music" min="0" max="100"></label>
+        <label>Sound effects <input type="range" id="map-sfx" min="0" max="100"></label>
+        <button data-action="menu">Main Menu</button>
+      </div>
+      <div class="map-bar">
+        <strong id="map-title"></strong>
+        <small>★ clear · ★ lose 3 hearts or fewer · ★ 32 typos or fewer</small>
+        <button id="map-go"></button>
+      </div>
+    </div>
+    <div id="panel" hidden>
+      <h2></h2>
+      <p></p>
+      <dl class="stats">
+        <div><dt>Wave</dt><dd id="st-wave"></dd></div>
+        <div><dt>Score</dt><dd id="st-score"></dd></div>
+        <div><dt>Gold</dt><dd id="st-gold"></dd></div>
+        <div><dt>Hearts</dt><dd id="st-hearts"></dd></div>
+        <div><dt>Words</dt><dd id="st-words"></dd></div>
+        <div><dt>WPM</dt><dd id="st-wpm"></dd></div>
+      </dl>
+      <div class="record" hidden>
+        <strong id="rank"></strong>
+        <label>Your name <input type="text" id="player-name" maxlength="12" autocomplete="off" spellcheck="false"></label>
+      </div>
+      <div class="volume">
+        <label>Music <input type="range" id="pause-music" min="0" max="100"></label>
+        <label>Sound effects <input type="range" id="pause-sfx" min="0" max="100"></label>
+      </div>
+      <div class="pause-actions">
+        <button data-action="resume">Resume</button>
+        <button data-action="save">Save Game</button>
+        <button data-action="restart">Restart</button>
+        <button data-action="menu">Main Menu</button>
+      </div>
+      <small class="hint">Press Esc to resume</small>
+    </div>
+  </section>
+
+  <!-- Load game -->
+  <section id="load" class="screen">
+    <h2>Load Game</h2>
+    <ul id="save-list"></ul>
+    <div class="buttons">
+      <button data-action="menu">Back</button>
+    </div>
+  </section>
+
+  <!-- Scoreboard -->
+  <section id="scores" class="screen">
+    <h2>Scoreboard</h2>
+    <p id="no-scores">No hunts on the board yet. Play a game!</p>
+    <dl class="stats records">
+      <div><dt>Highest score</dt><dd id="top-score">0</dd></div>
+      <div><dt>Highest streak</dt><dd id="top-streak">0</dd></div>
+    </dl>
+    <table id="score-table">
+      <thead><tr><th>#</th><th>Hunter</th><th>Score</th><th>Streak</th><th>Wave</th><th>Words</th><th>WPM</th><th>Date</th></tr></thead>
+      <tbody id="score-rows"></tbody>
+    </table>
+    <div class="buttons">
+      <button data-action="menu">Back</button>
+    </div>
+  </section>
+
+  <!-- Settings -->
+  <section id="settings" class="screen">
+    <h2>Settings</h2>
+    <label>Music volume
+      <input type="range" id="music" min="0" max="100">
+    </label>
+    <label>Sound effects
+      <input type="range" id="sfx" min="0" max="100">
+    </label>
+    <div class="buttons">
+      <button data-action="menu">Back</button>
+    </div>
+  </section>
+
+  <!-- Exit -->
+  <section id="exit" class="screen">
+    <h2>Thanks for playing!</h2>
+    <p>You can now close this tab.</p>
+    <div class="buttons">
+      <button data-action="menu">Return to Menu</button>
+    </div>
+  </section>
+
+  <div id="message" role="status"><strong></strong><span></span></div>
+
+  </div>
+
+  <script src="db.js"></script>
+  <script src="assets.js"></script>
+  <script src="words.js"></script>
+  <script src="sounds.js"></script>
+  <script src="mobile.js"></script>
+  <script src="game.js"></script>
+  <script src="script.js"></script>
+  <script src="music.js"></script>
+  <script src="game-music.js"></script>
+  <script src="player.js"></script>
+  <script src="loader.js"></script>
+</body>
+</html>

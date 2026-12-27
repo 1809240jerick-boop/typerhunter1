@@ -1,0 +1,112 @@
+/* Phones and tablets (mobile.js adds the "touch" class) */
+#rotate { display: none; }
+
+body.touch {
+  min-height: 100dvh;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+body.touch #stage { width: min(100vw, 177.78dvh); }
+
+/* The see-through keyboard: wide as the screen, so thumbs reach the edges */
+#keyboard {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 1dvh;
+  padding: 0 max(1vw, env(safe-area-inset-right)) max(1dvh, env(safe-area-inset-bottom)) max(1vw, env(safe-area-inset-left));
+  touch-action: none;
+}
+.keys { display: flex; justify-content: center; gap: 0.8vw; }
+#keyboard button {
+  flex: 0 1 9vw;
+  height: 10.5dvh;
+  padding: 0;
+  font-size: 5.6dvh;
+  color: #fff;
+  background: rgba(10, 28, 52, 0.28);
+  border: 2px solid rgba(190, 232, 255, 0.55);
+  border-radius: 10px;
+  box-shadow: none;
+  -webkit-text-stroke: 0;
+  text-shadow: 0 0 4px #000, 0 2px 2px #000;
+  touch-action: none;
+}
+#keyboard button:hover { filter: none; }
+#keyboard button.down { translate: 0; background: rgba(255, 210, 63, 0.75); border-color: #fff; }
+#keyboard [data-key="Enter"], #keyboard [data-key="Backspace"] { flex-basis: 13vw; }
+#keyboard [data-key="Enter"].ready { background: rgba(255, 122, 26, 0.85); border-color: #ffd23f; animation: beckon 0.5s ease-in-out infinite alternate; }
+#keyboard .numbers button { height: 8.5dvh; font-size: 4.8dvh; border-color: rgba(123, 227, 58, 0.75); }
+
+/* No physical keyboard, so no keyboard hints */
+body.touch .enter, body.touch .hint, body.touch .card .key { display: none; }
+body.touch #pause { font-size: max(1.8cqw, 15px); }
+
+@media (orientation: portrait) {
+  body.touch #rotate {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    padding: 24px;
+    background: #07121f;
+  }
+  #rotate span { font-size: 72px; animation: turn 1.6s ease-in-out infinite alternate; }
+  #rotate strong { font-weight: normal; font-size: 26px; color: var(--yellow); }
+}
+@keyframes turn { from { rotate: 0deg; } to { rotate: 90deg; } }
+
+/* Short landscape screens: shrink the menus so they fit without scrolling */
+@media (orientation: landscape) and (max-height: 540px) {
+  body.touch h2 { font-size: 8dvh; margin-bottom: 1dvh; -webkit-text-stroke-width: 4px; }
+  body.touch p { font-size: 3.4dvh; margin-bottom: 0.6dvh; }
+  body.touch #menu button { font-size: 4.4dvh; }
+  body.touch #load, body.touch #scores, body.touch #settings, body.touch #exit, body.touch #panel { max-height: 98%; padding: 2dvh 2cqw; }
+  body.touch #load { width: 90cqw; }
+  body.touch #scores { width: 86cqw; }
+  body.touch #panel { width: 70cqw; }
+  body.touch label { font-size: 3.6dvh; }
+
+  body.touch #shop { left: 1%; right: 1%; max-height: 99%; padding: 1.5dvh 1cqw; border-width: 3px; }
+  body.touch .chips { font-size: 3.6dvh; }
+  body.touch .timer { height: 5dvh; margin: 1dvh 0; font-size: 3.2dvh; }
+  body.touch #earnings { font-size: 3dvh; }
+  body.touch .items { gap: 0.6cqw; }
+  body.touch .card { padding: 1dvh 0.4cqw; gap: 0.4dvh; border-width: 2px; }
+  body.touch .art { height: 17dvh; min-height: 0; }
+  body.touch .name { font-size: 3.8dvh; }
+  body.touch .tier, body.touch .desc { display: none; }
+  body.touch .effect { font-size: 4dvh; }
+  body.touch .price { font-size: 3.3dvh; }
+  body.touch #shop .skip { margin: 2dvh auto 1dvh; font-size: 4.4dvh; }
+
+  body.touch .stats { margin: 1dvh 0; gap: 1dvh; }
+  body.touch .stats div { padding: 0.6dvh; }
+  body.touch .stats dt { font-size: 2.8dvh; }
+  body.touch .stats dd { font-size: 4.4dvh; }
+  body.touch .volume { margin-bottom: 1dvh; }
+  body.touch .volume label { font-size: 3.2dvh; margin-bottom: 0; }
+  body.touch .pause-actions { gap: 2dvh 8px; }
+  body.touch #panel .pause-actions button { font-size: 4dvh; }
+  body.touch .record { margin-bottom: 1dvh; }
+  body.touch .record strong { font-size: 4dvh; }
+
+  body.touch #save-list { max-height: 62cqh; }
+  body.touch #score-table { font-size: 3.4dvh; }
+  body.touch #score-table th { font-size: 2.8dvh; }
+
+  body.touch .map-bar { padding: 1dvh 2cqw 2dvh; gap: 0.6dvh; }
+  body.touch .map-bar strong { font-size: 5dvh; }
+  body.touch #map .map-bar button { font-size: 4.4dvh; }
+  body.touch #map-sound { padding: 2dvh; }
+}
